@@ -4,16 +4,12 @@
  * numbers (ex: 1 - 200) in order to demonstrate
  * the use of nested loops.
  * 
- * Runs on the command line and if an integer argument is provided
- * will run automatically at that figure, otherwise it will prompt
- * 
- * For just the basic assignment requirement (print perfect
- * numbers up to 200), run with the argument 200.
+ * When run with 'java main', it will prompt the user for input,
+ * and then display the perfect numbers up to the entered value.
  * 
  * After 4 zeroes execution time gets pretty bad (e.g., 10000 and above)
- * and int will overflow past 2147483647 (Integer.MAX_VALUE)
- * and thus will trigger an exception if the input is not a valid integer.
- * (e.g., 'abc', '123abc', '12.3', '2147483648')
+ * will trigger an exception if the input is not a valid number.
+ * (e.g., 'abc', '123abc', '12.3', '9223372036854775808')
  */
 
 import java.util.Scanner;
@@ -21,49 +17,64 @@ import java.util.ArrayList;
 
 public class main {
     public static void main(String[] args) {
+        // runs in a try-catch block to handle invalid input
         try {
-            int highest = getHighestFromUser();
-            ArrayList<Integer> perfectNums = PerfectNumberCalculator.getPerfectNums(highest);
+            // gets the user input and puts it into the variable 'highest'
+            long highest = getHighestFromUser();
+
+            // passes highest to the getPerfectNums method to calculate perfect numbers
+            ArrayList<Long> perfectNums = getPerfectNums(highest);
+
+            // prints the result to the terminal
             System.out.println("Perfect numbers up to " + highest + ": " + perfectNums);
         } catch (IllegalArgumentException e) {
+            // prints the error message if input is invalid
             System.out.println("Error: " + e.getMessage());
         }
     }
 
-    public static int getHighestFromUser() {
+    public static long getHighestFromUser() {
         Scanner scanner = new Scanner(System.in);
         System.out.print("Enter the highest number to check for perfect numbers: ");
         
-        // check input is a valid integer
-        if (!scanner.hasNextInt()) {
-            throw new IllegalArgumentException("Input must be an integer > 0 and <= " + Integer.MAX_VALUE);
+        // check input is a valid number
+        if (!scanner.hasNextLong()) {
+            throw new IllegalArgumentException("Input must be a whole number > 0 and <= " + Long.MAX_VALUE);
         }
 
         // get the highest number from the input
-        int highest = scanner.nextInt();
+        long highest = scanner.nextLong();
 
         // validate highest is greater than 0
         if (highest <= 0) {
-            throw new IllegalArgumentException("Input must be an integer > 0 and <= " + Integer.MAX_VALUE);
+            throw new IllegalArgumentException("Input must be a whole number > 0 and <= " + Long.MAX_VALUE);
         }
 
         return highest;
     }
-}
 
-class PerfectNumberCalculator {
-    // takes an int (highest) and returns 
-    // an array of perfect numbers up to that number
-    public static ArrayList<Integer> getPerfectNums(int highest) {
-        ArrayList<Integer> perfectNums = new ArrayList<>(); // array to be returned
+    /* iterates through all numbers from 1 to highest
+       and returns an ArrayList of perfect numbers 
 
-        for (int i = 1; i <= highest; i++) { // iterates up to highest
-            int sum = 0; // sum of divisors of i
-            for (int j = 1; j < i; j++) { // iterate potential divisors of i
-                if (i % j == 0) { // take modulo of i by j to check if j is a divisor
-                    sum += j; // add divisor to sum
-                } else {
-                    continue; // this number is not a divisor
+       a number is a perfect number if the sum of its divisors
+       equal itself.
+       */
+    public static ArrayList<Long> getPerfectNums(long highest) {
+        ArrayList<Long> perfectNums = new ArrayList<>(); // array to be returned
+
+        // iterate through all numbers from 1 to highest
+        for (long i = 1; i <= highest; i++) {
+            
+            // track the sum of all divisors of i
+            long sum = 0;
+
+            // loop through all numbers less than i to find divisors
+            for (long j = 1; j < i; j++) {
+
+                // take modulo of i by j to check if j is a divisor
+                // and add it to the sum if it is
+                if (i % j == 0) { 
+                    sum += j;
                 }
             }
 
@@ -72,6 +83,8 @@ class PerfectNumberCalculator {
                 perfectNums.add(i); // add perfect number to array
             }
         }
+
         return perfectNums; // return array of perfect numbers
     }
 }
+
